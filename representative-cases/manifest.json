@@ -1,0 +1,40 @@
+
+{
+  "schema_version": "1.0",
+  "dataset_version": "1.0.0",
+  "cases": [
+    {
+      "id": "healthy-aorta",
+      "name": "Healthy Aorta",
+      "description": "Rigid-wall aorta simulation",
+      "archive": null,
+      "sha256": null,
+      "source": null
+    },
+    {
+      "id": "coarctation",
+      "name": "Coarctation",
+      "description": "Pre-stent coarctation simulation",
+      "archive": null,
+      "sha256": null,
+      "source": null
+    },
+    {
+      "id": "cardiac-ventricle",
+      "name": "Cardiac Ventricle",
+      "description": "Idealized left-ventricle electromechanics simulation",
+      "archive": null,
+      "sha256": null,
+      "source": null
+    },
+    {
+      "id": "compliant-aorta",
+      "name": "Compliant-Wall Aorta",
+      "description": "ALE simulation with fluid and solid meshes",
+      "archive": null,
+      "sha256": null,
+      "source": null
+    }
+  ]
+}
+

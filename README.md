@@ -1,5 +1,5 @@
 
-# svBenchmarks
+# svBenchmark
 
 Benchmarking and representative simulation cases for the [SimVascular](https://github.com/SimVascular) project.
 

@@ -4,10 +4,18 @@ Tests for the core abstractions in check.py
 
 import pytest
 
-from meshcheck.check import Check, CheckDefinition, MeshType, CheckResult, CheckStatus, CheckException
+from meshcheck.check import (
+    Check,
+    CheckDefinition,
+    MeshType,
+    CheckResult,
+    CheckStatus,
+    CheckException,
+)
 from dataclasses import dataclass
 from vtkmodules import vtkCommonDataModel
 from typing import Any
+
 
 @dataclass(frozen=True)
 class CheckVolumeWithoutParams(Check):
@@ -32,18 +40,36 @@ class CheckVolumeWithoutParams(Check):
             )
         return CheckResult(CheckStatus.PASS, ())
 
+@dataclass(frozen=True)
+class CheckVolumeWithOneParam(CheckVolumeWithoutParams):
+    """
+    Not intended to be run, checking only params
+    """
+    definition = CheckDefinition(
+        id="Test Check One Int Param",
+        mesh_type=MeshType.VOLUME,
+        param_types=(int,),
+    )
+
 def test_check_run():
     vtu = vtkCommonDataModel.vtkUnstructuredGrid()
     check_result = CheckVolumeWithoutParams.run(vtu, None)
-    assert(check_result.check_status == CheckStatus.PASS)
-    assert(check_result.evidence == ())
+    assert check_result.check_status == CheckStatus.PASS
+    assert check_result.evidence == ()
+
 
 def test_check_incorrect_params():
     vtu = vtkCommonDataModel.vtkUnstructuredGrid()
     with pytest.raises(CheckException):
         check_result = CheckVolumeWithoutParams.run(vtu, (1, 2))
 
+def test_check_incorrect_param_count():
+    vtu = vtkCommonDataModel.vtkUnstructuredGrid()
+    with pytest.raises(CheckException):
+        check_result = CheckVolumeWithOneParam.run(vtu, (1, 2))
+
 def test_check_incorrect_mesh():
     vtp = vtkCommonDataModel.vtkPolyData()
-    with pytest.raises(CheckException,  match="vtkUnstructuredGrid"):
+    with pytest.raises(CheckException, match="vtkUnstructuredGrid"):
         check_result = CheckVolumeWithoutParams.run(vtp, (None))
+

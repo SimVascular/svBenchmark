@@ -121,6 +121,12 @@ class Check[T: CheckEntityVTK](ABC):
                     raise CheckException("No parameters allowed in this check")
             case _:
                 if params is not None:
+                    # check that length is correct
+                    if len(params) != len(cls.definition.param_types):
+                        raise CheckException(
+                            f"params {len(params)} has different number of parameters than expected {cls.definition.param_types} {cls}"
+                        )
+
                     for p, p_type in zip(params, cls.definition.param_types):
                         if not isinstance(p, p_type):
                             raise CheckException(f"{p} is not type: {p_type}")

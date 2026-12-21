@@ -9,6 +9,11 @@ This repository provides tools and reference datasets to support the development
 
 The repository will host the benchmark harness, benchmark definitions, and supporting tools, including mesh-quality assessment.
 
+The standalone regression comparison tools do not require the benchmark harness:
+
+- [`compare_histor.py`](tools/compare_histor/): Compare convergence histories from two `svMultiPhysics` runs.
+- [`compare_nodes.py`](tools/compare_nodes/): Compare saved nodal fields from two `svMultiPhysics` runs.
+
 ## Representative Cases
 
 The [`representative-cases/`](representative-cases/) directory contains manifests, documentation, and provenance information for simulation cases used to evaluate solver changes.

@@ -13,6 +13,7 @@ The standalone regression comparison tools do not require the benchmark harness:
 
 - [`compare_histor.py`](tools/compare_histor/): Compare convergence histories from two `svMultiPhysics` runs.
 - [`compare_nodes.py`](tools/compare_nodes/): Compare saved nodal fields from two `svMultiPhysics` runs.
+- [`compare_report.py`](tools/compare_report/): Generate a Markdown comparison report for representative cases.
 
 ## Representative Cases
 

@@ -1,0 +1,16 @@
+{
+  "cases": [
+    {
+      "id": "coarctation",
+      "expected_final_step": 1000,
+      "baseline": {
+        "run_dir": "main-6f2675b3/coarctation",
+        "output_dir": "96-procs"
+      },
+      "candidate": {
+        "run_dir": "coarctation-candidate",
+        "output_dir": "96-procs"
+      }
+    }
+  ]
+}

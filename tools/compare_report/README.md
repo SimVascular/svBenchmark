@@ -7,62 +7,78 @@ not require the benchmark harness or a solver installation.
 
 ## Quick start: Coarctation
 
-[`runs.example.json`](runs.example.json) is ready for the #844 comparison
-directory containing `main-6f2675b3/` and `coarctation-candidate/`. It compares
-the two `96-procs` outputs through step 1000. For another run pair, adjust
-the two run and output paths and the expected final step.
+### Set up Python
 
-On Sherlock, run the report in a
-[scheduled compute shell](https://www.sherlock.stanford.edu/docs/user-guide/running-jobs/#interactive-jobs)
-(for example, `sh_dev`), not on a login node. Reading the VTU snapshots can
-exceed login-node resource limits. If the comparator is killed by `SIGKILL`,
-check where it ran and the job's memory limits; the signal alone does not
-identify the cause.
-
-From the svBenchmark clone, set `comparison_run` to that directory and use
-the existing Python 3.12 environment for `compare_nodes.py`:
-
-```sh
-comparison_run=/path/to/comparison-run
-cp -n tools/compare_report/runs.example.json "$comparison_run/runs.json"
-.venv/bin/python tools/compare_report/compare_report.py "$comparison_run"
-```
-
-The copy does not replace an existing `runs.json`; the report uses whatever
-manifest is in the comparison directory. Look for `report.md` next to it.
-No activation or reinstall is needed if the environment already works for
-`compare_nodes.py`. To set it up for the first time:
+From the root of the svBenchmark clone, create a Python 3.12 virtual
+environment and install the pinned nodal comparator dependencies:
 
 ```sh
 python3.12 -m venv .venv
 .venv/bin/python -m pip install -r tools/compare_report/requirements.txt
 ```
 
-The requirements file reuses the nodal comparator's pinned dependencies.
-Use the same environment to run the report tests.
+If the clone's `.venv` already runs `compare_nodes.py`, skip setup and reuse it.
+The commands below use `.venv/bin/python` directly, so no activation is needed.
 
-## Manifest paths
+### Prepare the inputs and run the report
 
-Each `output_dir` must point directly to the directory containing `histor.dat`
-and the saved VTUs. Use a separate output directory for each run attempt.
-Absolute paths work everywhere. Relative paths are resolved as follows:
+[`runs.example.json`](runs.example.json) shows how to compare two Coarctation
+runs through step 1000. The example keeps the two solver runs under the report
+directory, but they can also be elsewhere:
 
-| Key | Relative to |
-| --- | --- |
-| `run_dir` | Directory containing `runs.json` |
-| `output_dir`, `slurm_log` | That run's `run_dir` |
-| `performance_summary` | That run's `output_dir` |
+```text
+comparison-run/       # Report directory: pass this to compare_report.py
+  runs.json
+  baseline/           # Baseline solver working directory (run_dir)
+    output/           # Baseline solver results (output_dir)
+  candidate/         # Candidate solver working directory (run_dir)
+    output/           # Candidate solver results (output_dir)
+```
 
-List cases in the order you want them to appear. The report generator
-validates `runs.json` before it starts any comparisons.
+From the svBenchmark clone, copy the example to your report directory. Edit
+the solver paths and the expected final step in `runs.json` to match your
+simulations before running the report:
+
+```sh
+report_dir=/path/to/comparison-run
+cp -n tools/compare_report/runs.example.json "$report_dir/runs.json"
+# Edit "$report_dir/runs.json" to match your runs.
+.venv/bin/python tools/compare_report/compare_report.py "$report_dir"
+```
+
+The copy does not replace an existing `runs.json`; the report uses whatever
+manifest is in the comparison directory. Look for `report.md` next to it.
+
+For large VTU files on a shared cluster, run the report on a compute node
+with enough memory, not on a login node. If the nodal comparator is killed
+by `SIGKILL`, check the scheduler logs and resource limits; the signal alone
+does not identify the cause.
+
+## Report and solver directories
+
+The report directory is the command-line argument. The generator reads
+`runs.json` there and writes `report.md` and `report-artifacts/` there.
+
+Each `baseline` and `candidate` entry in `runs.json` describes one solver run:
+
+- `run_dir` is where that solver was launched, typically where `solver.xml`
+  and the job log are. A relative path starts next to `runs.json`.
+- `output_dir` is where that solver wrote `histor.dat` and saved VTUs. A
+  relative path starts inside that solver's `run_dir`.
+
+You can also use absolute paths. Keep each run attempt's output in a separate
+folder. List cases in the order you want them to appear in the report; the
+generator validates `runs.json` before comparing any runs.
 
 ## Optional settings
 
 **Choose the run attempt.** Inside either `baseline` or `candidate`, set
-`slurm_log` or `performance_summary` to select a specific file. When omitted,
-the script uses a file only if there is exactly one matching `slurm-*.out`
-in the run directory or `performance_summary_*.txt` in its output directory,
-respectively. Set `scheduler_state` and optionally `scheduler_reason` to record
+`slurm_log` to select a log in the solver's `run_dir`, or `performance_summary`
+to select a summary in its `output_dir`. A relative path starts in that
+folder; an absolute path can point elsewhere. If you omit these options,
+the script uses a log or summary only when it finds exactly one matching
+`slurm-*.out` in the run folder or `performance_summary_*.txt` in the output
+folder. Set `scheduler_state` and optionally `scheduler_reason` to record
 Slurm's state for the selected attempt. The script does not query Slurm.
 
 **Change the comparison.** Add these options inside a case, alongside
@@ -97,6 +113,12 @@ each summary it uses, under `report-artifacts/<case-id>/<baseline-or-candidate>/
 with the original filename. Missing, ambiguous, unreadable, or mismatched
 summaries aren't copied or linked. If completion cannot be confirmed, matching
 output does not make the case pass.
+
+The history summary lists unconverged linear solves by equation for each
+solver, even when the counts match or are zero. It counts the linear `!` flags
+across the full `histor.dat`, not just the steps selected for VTU comparison.
+These counts do not add a pass/fail rule. In step-summary mode, the flags are
+counted for display but are not compared.
 
 The nodal comparison uses up to ten shared numeric steps. With more than ten,
 it selects the closest available steps to ten equal slots from 0 to the latest
@@ -138,6 +160,8 @@ pass, `1` if there are differences or run completion is not confirmed, and
 `2` if an input or comparator error prevents a complete comparison.
 
 ## Testing
+
+Use the same virtual environment as in the quick start.
 
 ```sh
 .venv/bin/python -m unittest discover -s tools/compare_report/tests -v

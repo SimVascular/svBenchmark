@@ -194,8 +194,8 @@ class ManifestTest(unittest.TestCase):
             (root / "runs.json").write_text(example, encoding="utf-8")
             [(case_id, final, runs, prefix, hist_opts, node_opts)] = REPORT.read_manifest(root)
             self.assertEqual((case_id, final, prefix), ("coarctation", 1000, "result"))
-            self.assertEqual(runs["baseline"].output, root / "main-6f2675b3/coarctation/96-procs")
-            self.assertEqual(runs["candidate"].output, root / "coarctation-candidate/96-procs")
+            self.assertEqual(runs["baseline"].output, root / "baseline/output")
+            self.assertEqual(runs["candidate"].output, root / "candidate/output")
             self.assertEqual(hist_opts, ["--expect-steps", "1000"])
             self.assertEqual(node_opts, ["--prefix", "result"])
 
@@ -341,6 +341,23 @@ class ReportTest(unittest.TestCase):
         self.assertIn(r"Max\_iterations warnings: 1 (1 differ)", report)
         self.assertIn("Non-finite residuals: 1", report)
         self.assertIn("candidate only", self.artifact("history.txt").read_text())
+
+    def test_history_shows_matching_unconverged_solve_counts_at_unsampled_steps(self):
+        failed = self.history_row(1, equation="FS").replace("[ 2 0 42 ]", "! 2 0 42 !")
+        for role in ROLES:
+            self.vtu(role, 2)
+            (self.output(role) / "histor.dat").write_text(
+                failed + self.history_row(2, equation="FS") + self.history_row(2, equation="MS")
+            )
+
+        report = self.run_report(0)
+        self.assertIn("Selected steps: 2", report)
+        self.assertIn("History differences: 0", report)
+        for role in ROLES:
+            self.assertIn(f"- {role}: 2 logged steps (1-2)\n"
+                          "- FS: 2 nonlinear rows, 4 linear iterations, unconverged linear solves: 1\n"
+                          "- MS: 1 nonlinear rows, 2 linear iterations, unconverged linear solves: 0",
+                          report)
 
     def test_discovery_uses_only_directories_prefix_and_shared_steps(self):
         self.case["prefix"] = "flow.+"

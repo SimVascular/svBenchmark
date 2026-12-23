@@ -144,9 +144,10 @@ by step. Rows emitted before a later snapshot error are still displayed.
   or a pass/fail threshold. It is `N/A` when the baseline RMS is zero or
   unavailable. Absolute differences and percentages are rounded for display.
 
-The unchanged raw CSV is linked below the table. It retains the comparator's
-row order, full precision, applied tolerances, and worst-point diagnostics
-such as the VTK index and baseline and candidate values at that point.
+The link below the table points to the raw CSV produced by `compare_nodes.py`.
+The report preserves the CSV unchanged, including its row order, full precision,
+applied tolerances, and worst-point diagnostics such as the VTK index and
+baseline and candidate values at that point.
 
 Raw outputs and diagnostics are written under `report-artifacts/<case-id>/`.
 The Markdown report is still written for missing inputs, incomplete runs,

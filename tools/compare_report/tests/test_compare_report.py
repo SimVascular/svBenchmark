@@ -290,6 +290,7 @@ class ReportTest(unittest.TestCase):
         self.assertIn("NS: 2 nonlinear rows, 4 linear iterations", report)
         self.assertIn("History: passed", report)
         self.assertIn("History differences: 0", report)
+        self.assertIn("Nodal: differences", report)
         self.assertIn("Selected steps: 1, 2", report)
         self.assertIn("report-artifacts/example/history.txt", report)
         self.assertIn("report-artifacts/example/nodes.csv", report)
@@ -395,6 +396,30 @@ class ReportTest(unittest.TestCase):
         report = self.run_report(2)
         self.assertIn("comparator exited with status 2", report)
         self.assertIn("point coordinates/order differ", report)
+
+    def test_missing_nodal_dependencies_are_a_comparison_error(self):
+        for role in ROLES:
+            self.vtu(role, 2)
+        (self.root / "runs.json").write_text(json.dumps({"cases": [self.case]}))
+        real_run = subprocess.run
+
+        def run(command, **kwargs):
+            if Path(command[1]).name == "compare_nodes.py":
+                command = [command[0], "-I", "-S", *command[1:]]
+            return real_run(command, **kwargs)
+
+        with patch.object(sys, "argv", [str(SCRIPT), str(self.root)]), \
+                patch.object(subprocess, "run", side_effect=run):
+            self.assertEqual(REPORT.main(), 2)
+        report = (self.root / "report.md").read_text()
+        self.assertIn("Case outcome: comparison incomplete", report)
+        self.assertIn("History: passed", report)
+        self.assertIn("Nodal: comparison error", report)
+        self.assertNotIn("Nodal: differences", report)
+        self.assertIn("No module named 'meshio'", report)
+        diagnostics = self.artifact("nodes.stderr.txt").read_text()
+        self.assertIn("Install dependencies", diagnostics)
+        self.assertNotIn("Traceback", diagnostics)
 
     @unittest.skipUnless(hasattr(signal, "SIGKILL"), "requires POSIX SIGKILL")
     def test_killed_nodal_comparator_is_reported_by_signal_name(self):

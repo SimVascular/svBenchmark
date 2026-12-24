@@ -146,12 +146,16 @@ def main():
         steps = sorted({key[0] for key in rows})
         calls = Counter({eq: 0 for _, eq, _, _ in rows})
         linear_iters = calls.copy()
+        unconverged = Counter()
         for (_, eq, _, _), row in rows.items():
             calls[eq] += 1
             linear_iters[eq] += row[2]
+            if row[3] == "!":
+                unconverged[eq] += 1
         print(f"{label}: {len(steps)} logged steps ({steps[0]}-{steps[-1]})")
         for eq in sorted(calls):
-            print(f"  {eq}: {calls[eq]} nonlinear rows, {linear_iters[eq]} linear iterations")
+            print(f"  {eq}: {calls[eq]} nonlinear rows, {linear_iters[eq]} linear iterations, "
+                  f"unconverged linear solves: {unconverged[eq]}")
         if args.expect_steps is not None and steps != list(range(1, args.expect_steps + 1)):
             print(f"  Missing or unexpected steps; expected 1-{args.expect_steps}.")
             differences += 1

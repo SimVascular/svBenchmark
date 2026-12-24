@@ -9,8 +9,16 @@ import sys
 from contextlib import redirect_stdout
 from pathlib import Path
 
-import meshio
-import numpy as np
+try:
+    import meshio
+    import numpy as np
+except ImportError as error:
+    if __name__ != "__main__":
+        raise
+    print(f"Could not import nodal comparison dependencies: {error}\n"
+          "Install dependencies from tools/compare_nodes/requirements-regression.txt.",
+          file=sys.stderr)
+    raise SystemExit(2) from None
 
 
 def snapshots(path, prefix):

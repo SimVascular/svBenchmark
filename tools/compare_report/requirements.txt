@@ -1,0 +1,2 @@
+# Shared by the nodal comparator and the report tests.
+-r ../compare_nodes/requirements-regression.txt

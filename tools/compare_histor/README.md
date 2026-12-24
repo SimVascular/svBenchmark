@@ -22,6 +22,12 @@ checks logged steps, equation and iteration rows, convergence flags, and
 printed residuals. It ignores elapsed time and solver time percentage.
 `--expect-steps N` requires a fresh run to contain steps 1 through N.
 
+For each run and equation, the summary counts rows with the `!` flag in the
+linear solve block, not the nonlinear residual-growth flag. Counts are shown
+even when both runs agree or the count is zero. The counts are diagnostic:
+strict mode still compares the flags row by row, and `--step-summary` reports
+the counts without comparing the flags.
+
 The tool compares the time steps marked saved (`s`) as a separate set. It
 reports steps marked only in one run. An extra nonlinear iteration is still
 reported as an iteration difference, not as a saved-step difference if both

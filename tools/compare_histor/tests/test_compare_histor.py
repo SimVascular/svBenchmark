@@ -110,6 +110,24 @@ class CompareHistorTest(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                 self.assertIn("History differences: 0", result.stdout)
 
+    def test_unconverged_solve_counts_do_not_change_flag_checks(self):
+        failed = MS.replace("[12 -90 72]", "!12 -90 72!")
+        residual_growth = FS.replace("[0 ", "!0 ").replace("2.000e-08]", "2.000e-08!")
+        baseline = residual_growth + failed + failed
+        candidate = residual_growth + failed + MS
+
+        for options, expected_status in (((), 1), (("--step-summary",), 0)):
+            with self.subTest(options=options):
+                result = self.compare(candidate, *options, baseline=baseline)
+                self.assertEqual(result.returncode, expected_status, result.stdout + result.stderr)
+                left, right = result.stdout.split("candidate:", 1)
+                for summary, count in ((left, 2), (right, 1)):
+                    self.assertIn("FS: 1 nonlinear rows, 45 linear iterations, "
+                                  "unconverged linear solves: 0", summary)
+                    self.assertIn("MS: 2 nonlinear rows, 24 linear iterations, "
+                                  f"unconverged linear solves: {count}", summary)
+                self.assertEqual("linear flag: ! -> [" in right, not options)
+
     def test_extra_iteration_at_saved_step_is_still_reported(self):
         candidate = HISTORY.replace(MS, MS.replace("1-1s ", "1-1 ") + MS.replace("1-1s ", "1-2s "))
         result = self.compare(candidate)

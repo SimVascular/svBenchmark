@@ -1,0 +1,36 @@
+name: Tool tests
+
+on:
+  pull_request:
+    paths:
+      - 'tools/**'
+      - '.github/workflows/tool-tests.yml'
+  push:
+    branches:
+      - main
+    paths:
+      - 'tools/**'
+      - '.github/workflows/tool-tests.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  test-tools:
+    name: Tools (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Install tool test dependencies
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install -r tools/requirements-test.txt
+      - name: Test all tools
+        run: .venv/bin/python -m pytest tools

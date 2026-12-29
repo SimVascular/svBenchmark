@@ -15,6 +15,20 @@ The standalone regression comparison tools do not require the benchmark harness:
 - [`compare_nodes.py`](tools/compare_nodes/): Compare saved nodal fields from two `svMultiPhysics` runs.
 - [`compare_report.py`](tools/compare_report/): Generate a Markdown comparison report for representative cases.
 
+Run all tool tests with Python 3.12 in a virtual environment. From the
+repository root, create `.venv` only if it does not already exist, using an
+installed Python 3.12 interpreter. If `.venv` already exists, skip the first
+command:
+
+```sh
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r tools/requirements-test.txt
+.venv/bin/python -m pytest tools
+```
+
+GitHub Actions runs the same tests on Ubuntu and macOS when a pull request or
+push to `main` changes `tools/` or the tool-test workflow.
+
 ## Representative Cases
 
 The [`representative-cases/`](representative-cases/) directory contains manifests, documentation, and provenance information for simulation cases used to evaluate solver changes.

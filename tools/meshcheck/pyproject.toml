@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "meshcheck"
+version = "0.1.0"
+description = "Library for mesh checking functions (outside of Slicer)"
+requires-python = ">=3.12"
+dependencies = ["vtk>=9.4"]
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "pyright",
+    "ruff",
+    "build",
+]
+
+[tool.setuptools.packages.find]
+where = ["./src/"]
+include = ["*"]
+namespaces = false
+
+[tool.pyright]
+typeCheckingMode = "strict"
+include = ["meshcheck"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

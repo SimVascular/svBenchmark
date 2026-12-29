@@ -1,0 +1,2 @@
+-r compare_report/requirements.txt
+pytest==8.3.5

@@ -2,9 +2,6 @@ name: Tool tests
 
 on:
   pull_request:
-    paths:
-      - 'tools/**'
-      - '.github/workflows/tool-tests.yml'
   push:
     branches:
       - main
@@ -25,12 +22,28 @@ jobs:
         os: [ubuntu-latest, macos-latest]
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+      - name: Check for tool changes
+        if: github.event_name == 'pull_request'
+        id: changes
+        shell: bash
+        run: |
+          changed=$(git diff --name-only HEAD^1 HEAD -- tools/ .github/workflows/tool-tests.yml)
+          if [[ -n "$changed" ]]; then
+            echo "run_tests=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run_tests=false" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/setup-python@v7
+        if: github.event_name == 'push' || steps.changes.outputs.run_tests == 'true'
         with:
           python-version: '3.12'
       - name: Install tool test dependencies
+        if: github.event_name == 'push' || steps.changes.outputs.run_tests == 'true'
         run: |
           python -m venv .venv
           .venv/bin/python -m pip install -r tools/requirements-test.txt
       - name: Test all tools
+        if: github.event_name == 'push' || steps.changes.outputs.run_tests == 'true'
         run: .venv/bin/python -m pytest tools

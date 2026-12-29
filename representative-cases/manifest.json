@@ -7,33 +7,127 @@
       "id": "healthy-aorta",
       "name": "Healthy Aorta",
       "description": "Rigid-wall aorta simulation",
-      "archive": null,
-      "sha256": null,
-      "source": null
+      "archive": "healthy-aorta-v1.0.0.zip",
+      "sha256": "ee670295790e93f4560c3232a5956725aa37e7a2bfa96814936cd454493fa891",
+      "solver_input": "healthy-aorta/solver.xml",
+      "source": {
+        "provided_by": "Divya Adil",
+        "github_handle": "divya-adil",
+        "vmr_model_id": "0024_H_AO_H",
+        "vmr_url": "https://purl.stanford.edu/wd931gj4180",
+        "redistribution": {
+          "status": "approved",
+          "license": "BSD",
+          "scope": "Mesh and solver inputs only; no source medical images."
+        }
+      }
     },
     {
       "id": "coarctation",
       "name": "Coarctation",
       "description": "Pre-stent coarctation simulation",
-      "archive": null,
-      "sha256": null,
-      "source": null
+      "archive": "coarctation-v1.0.0.zip",
+      "sha256": "3506fde46e7b0b91866a175d56d21a7fc0e768404620c35b1bc63768341185f6",
+      "solver_input": "coarctation/solver.xml",
+      "source": {
+        "provided_by": "Bohan \"Jeff\" Li",
+        "github_handle": "jeffbli",
+        "original_case": "COA_3 (pre-stent)",
+        "vmr_model_id": "0235_H_AO_COA",
+        "original_study_case_id": "P-11",
+        "license_file": "coarctation/LICENSE.txt",
+        "redistribution": {
+          "status": "confirmed_by_contributor"
+        },
+        "acknowledgement": "The data used herein was provided in whole or in part with Federal funds from the National Library of Medicine under Grant No. R01LM013120, and the National Heart, Lung, and Blood Institute, National Institutes of Health, Department of Health and Human Services, under Contract No. HHSN268201100035C",
+        "citations": [
+          {
+            "applies_to": "Original model (P-11)",
+            "reference": "Nair et al. Non-invasive Estimation of Pressure Drop Across Aortic Coarctations: Validation of 0D and 3D Computational Models with In Vivo Measurements. Annals of Biomedical Engineering 52(5):1335-1346 (2024).",
+            "doi": "10.1007/s10439-024-03457-5"
+          },
+          {
+            "applies_to": "Mesh and simulation setup (COA_3)",
+            "reference": "Li et al. SDFStent: Real-time interactive virtual stenting via SDF deformation fields. Computer Methods and Programs in Biomedicine 287:109645 (2026).",
+            "doi": "10.1016/j.cmpb.2026.109645"
+          }
+        ]
+      }
     },
     {
       "id": "cardiac-ventricle",
       "name": "Cardiac Ventricle",
       "description": "Idealized left-ventricle electromechanics simulation",
-      "archive": null,
-      "sha256": null,
-      "source": null
+      "archive": "cardiac-ventricle-v1.0.0.zip",
+      "sha256": "eb5b733af9ddd9695a2c483b1eb6d9a42bf77c042067b037757342c046005fcf",
+      "solver_input": "cardiac-ventricle/solver.xml",
+      "source": {
+        "provided_by": "Michele Bucelli",
+        "github_handle": "michelebucelli",
+        "related_dataset_doi": "10.5281/zenodo.24486617",
+        "citations": [
+          {
+            "applies_to": "Idealized left-ventricle electromechanics case setup",
+            "reference": "Dave et al. svMultiPhysics: a finite element-based solver for cardiovascular simulations. arXiv:2607.19631v2 (2026), Appendix F.",
+            "doi": "10.48550/arXiv.2607.19631"
+          },
+          {
+            "applies_to": "Electrophysiology: ten Tusscher-Panfilov ionic model, epicardial parameter set",
+            "reference": "ten Tusscher and Panfilov. Alternans and spiral breakup in a human ventricular tissue model. American Journal of Physiology-Heart and Circulatory Physiology 291(3):H1088-H1100 (2006).",
+            "doi": "10.1152/ajpheart.00109.2006"
+          },
+          {
+            "applies_to": "Source benchmark for the idealized left-ventricle geometry",
+            "reference": "Ar\u00f3stica et al. A software benchmark for cardiac elastodynamics. Computer Methods in Applied Mechanics and Engineering 435:117485 (2025).",
+            "doi": "10.1016/j.cma.2024.117485"
+          }
+        ]
+      }
     },
     {
       "id": "compliant-aorta",
       "name": "Compliant-Wall Aorta",
       "description": "ALE simulation with fluid and solid meshes",
-      "archive": null,
-      "sha256": null,
-      "source": null
+      "archive": "compliant-aorta-v1.0.0.zip",
+      "sha256": "8f759503ffa341b4825e25ab65ad4902e1fa557e7802175abbaadf2a7406c6b1",
+      "solver_input": "compliant-aorta/solver.xml",
+      "source": {
+        "provided_by": "Divya Adil",
+        "github_handle": "divya-adil",
+        "mesh_provenance": {
+          "fluid": {
+            "reuses_case_id": "healthy-aorta"
+          },
+          "solid_wall": {
+            "credit": "Divya Adil generated the ALE solid wall mesh using a Python script."
+          }
+        },
+        "redistribution": {
+          "status": "approved",
+          "license": "BSD",
+          "scope": "Mesh and solver inputs only; no source medical images."
+        }
+      }
+    },
+    {
+      "id": "fontan-p3-tuned-cfd",
+      "name": "Fontan P3 (tuned CFD)",
+      "description": "Unsteady Fontan flow with tuned RCR boundary conditions. CFD only; hepatic flow distribution and scalar transport are not included.",
+      "archive": "fontan-p3-tuned-cfd-v1.0.0.zip",
+      "sha256": "c80aac59c3d92df03bc85ff7f88fcf32acebbfddb5807489ae31891a3241d29e",
+      "solver_input": "fontan-p3-tuned-cfd/solver.xml",
+      "source": {
+        "provided_by": "Zinan Hu",
+        "github_handle": "zinanhu0810",
+        "repository": "https://github.com/zinanhu0810/Automatic_Fontan_BC_tuning",
+        "commit": "db13a1dac3ca0fc9c3443df98c0e48d07aafb882",
+        "case_path": "workflows/three_d_to_0d/P3/05_rerun_3d",
+        "redistribution": {
+          "status": "approved",
+          "license": "BSD",
+          "scope": "Tuned CFD mesh and solver inputs only; no source medical images."
+        }
+      }
     }
   ]
 }
